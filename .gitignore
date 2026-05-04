@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.venv/
+*.db
+!src/bag_tool/data/bag_sample.db
+.ruff_cache/
+.pytest_cache/
+uv.lock
