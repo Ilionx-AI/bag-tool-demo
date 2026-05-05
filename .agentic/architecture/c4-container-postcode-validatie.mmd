@@ -1,0 +1,32 @@
+%% C4 Container Diagram
+%% Subject: bag-tool — Postcode Validatie feature
+%% Audience: Development team during refinement
+
+graph TB
+    subgraph bag-tool ["bag-tool CLI Application"]
+        CLI["cli.py<br/><i>Click Commands</i><br/>list, info, <b>validate (nieuw)</b>"]
+        DB["database.py<br/><i>Data Access Layer</i><br/>queries, <b>validatie-query (nieuw)</b>"]
+        MOD["models.py<br/><i>Dataclasses</i><br/>Adres, <b>validatie-logica (nieuw)</b>"]
+        DATA[("bag_sample.db<br/><i>SQLite Database</i><br/>adressen tabel<br/>24 records (4 fout)")]
+    end
+
+    USER(["Gebruiker<br/><i>CLI-gebruiker</i>"])
+
+    USER -->|"bag-tool validate"| CLI
+    USER -->|"bag-tool info postcode nr"| CLI
+    CLI -->|"roept queries aan"| DB
+    CLI -->|"gebruikt Adres + validatie"| MOD
+    DB -->|"SELECT/INSERT"| DATA
+    MOD -.->|"valideert postcode-formaat"| MOD
+
+    classDef existing fill:#438DD5,stroke:#2E6295,color:#fff
+    classDef changed fill:#E87511,stroke:#BA5D0D,color:#fff
+    classDef new fill:#67BE3B,stroke:#4E9A2E,color:#fff
+    classDef database fill:#23A2D9,stroke:#0E7FAD,color:#fff
+    classDef person fill:#08427B,stroke:#052E56,color:#fff
+
+    class CLI changed
+    class DB changed
+    class MOD changed
+    class DATA existing
+    class USER person

@@ -2,7 +2,8 @@ import click
 from rich.console import Console
 from rich.table import Table
 
-from bag_tool.database import get_adres, init_db, list_adressen
+from bag_tool.database import get_adres, get_ongeldige_adressen, init_db, list_adressen
+from bag_tool.models import valideer_postcode
 
 console = Console()
 
@@ -59,3 +60,46 @@ def info(postcode: str, huisnummer: int) -> None:
     console.print(f"  Bouwjaar:      {adres.bouwjaar}")
     console.print(f"  Oppervlakte:   {adres.oppervlakte} m²")
     console.print(f"  Gebruiksdoel:  {adres.gebruiksdoel}")
+
+
+@cli.command()
+@click.argument("postcode", required=False, default=None)
+def validate(postcode: str | None) -> None:
+    """Valideer postcodes op correcte Nederlandse standaard."""
+    if postcode is not None:
+        geldig, reden = valideer_postcode(postcode)
+        if geldig:
+            console.print(f"[green]Postcode '{postcode}' is geldig[/green]")
+        else:
+            console.print(f"[red]Postcode '{postcode}' is ongeldig: {reden}[/red]")
+            raise SystemExit(1)
+        return
+
+    ongeldige = get_ongeldige_adressen()
+    alle = list_adressen()
+    geldig_count = len(alle) - len(ongeldige)
+
+    if ongeldige:
+        table = Table(title="Ongeldige postcodes")
+        table.add_column("Straat", style="cyan")
+        table.add_column("Nr", justify="right")
+        table.add_column("Postcode", style="red")
+        table.add_column("Woonplaats", style="magenta")
+        table.add_column("Reden", style="yellow")
+
+        for adres in ongeldige:
+            _, reden = valideer_postcode(adres.postcode)
+            table.add_row(
+                adres.straatnaam,
+                str(adres.huisnummer),
+                adres.postcode,
+                adres.woonplaats,
+                reden,
+            )
+
+        console.print(table)
+
+    console.print(f"\n[green]{geldig_count} geldig[/green], [red]{len(ongeldige)} ongeldig[/red]")
+
+    if ongeldige:
+        raise SystemExit(1)

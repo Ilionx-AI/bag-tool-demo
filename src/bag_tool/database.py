@@ -1,7 +1,7 @@
 import sqlite3
 from pathlib import Path
 
-from bag_tool.models import Adres
+from bag_tool.models import Adres, valideer_postcode
 
 DB_PATH = Path(__file__).parent / "data" / "bag_sample.db"
 
@@ -31,6 +31,7 @@ SEED_DATA = [
     ("Kerkweg", 15, "12345 AB", "Utrecht", 1985, 95, "woonfunctie"),
     ("Molenstraat", 3, "ABCD 12", "Amsterdam", 1970, 88, "woonfunctie"),
     ("Parkweg", 22, "5678  KL", "Rotterdam", 2001, 145, "kantoorfunctie"),
+    ("Lindenweg", 9, "1234 SA", "Den Haag", 1995, 102, "woonfunctie"),
 ]
 
 
@@ -69,6 +70,11 @@ def list_adressen() -> list[Adres]:
     ).fetchall()
     conn.close()
     return [Adres(*row) for row in rows]
+
+
+def get_ongeldige_adressen() -> list[Adres]:
+    adressen = list_adressen()
+    return [a for a in adressen if not valideer_postcode(a.postcode)[0]]
 
 
 def get_adres(postcode: str, huisnummer: int) -> Adres | None:

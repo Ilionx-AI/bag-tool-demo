@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import pytest
 
-from bag_tool.database import get_adres, init_db, list_adressen
+from bag_tool.database import get_adres, get_ongeldige_adressen, init_db, list_adressen
 
 
 @pytest.fixture(autouse=True)
@@ -25,12 +25,12 @@ def test_init_db_seeds_data(tmp_db):
     conn = sqlite3.connect(tmp_db)
     count = conn.execute("SELECT COUNT(*) FROM adressen").fetchone()[0]
     conn.close()
-    assert count == 24
+    assert count == 25
 
 
 def test_list_adressen_returns_all():
     adressen = list_adressen()
-    assert len(adressen) == 24
+    assert len(adressen) == 25
     assert all(a.straatnaam for a in adressen)
 
 
@@ -50,3 +50,18 @@ def test_get_adres_existing():
 def test_get_adres_nonexistent():
     adres = get_adres("0000 XX", 999)
     assert adres is None
+
+
+def test_get_ongeldige_adressen_returns_five():
+    ongeldige = get_ongeldige_adressen()
+    assert len(ongeldige) == 5
+
+
+def test_get_ongeldige_adressen_bevat_bekende_fouten():
+    ongeldige = get_ongeldige_adressen()
+    postcodes = [a.postcode for a in ongeldige]
+    assert "1234ab" in postcodes
+    assert "12345 AB" in postcodes
+    assert "ABCD 12" in postcodes
+    assert "5678  KL" in postcodes
+    assert "1234 SA" in postcodes
